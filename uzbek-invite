@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>УЗБЕКИ — Заявка на сервер Discord</title>
+  <style>
+    :root {
+      --bg-main: #1e1f22;
+      --bg-card: #2b2d31;
+      --bg-input: #1e1f22;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --uz-blue: #0099b5;
+      --uz-green: #1eb53a;
+      --text-main: #f2f3f5;
+      --text-muted: #b5bac1;
+      --danger: #da373c;
+      --success: #23a55a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at top right, rgba(0, 153, 181, 0.15), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(30, 181, 58, 0.12), transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background-color: var(--bg-card);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flag-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--uz-blue) 0%, var(--uz-blue) 33%, #ffffff 33%, #ffffff 66%, var(--uz-green) 66%, var(--uz-green) 100%);
+    }
+
+    /* Панель настройки вебхука для админа */
+    .admin-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .settings-toggle {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      width: auto;
+      transition: 0.2s;
+    }
+
+    .settings-toggle:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .webhook-panel {
+      display: none;
+      background: #232428;
+      border: 1px solid rgba(88, 101, 242, 0.4);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .webhook-panel.open {
+      display: block;
+    }
+
+    .webhook-panel h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .webhook-panel p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .webhook-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 6px;
+      width: auto;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background-color: #383a40;
+    }
+
+    .btn-secondary:hover {
+      background-color: #4e5058;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(88, 101, 242, 0.18);
+      color: #949cf7;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    label span {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.25);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 20px 0 24px;
+      cursor: pointer;
+    }
+
+    .checkbox-group input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-group span {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    button {
+      width: 100%;
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .status.success {
+      display: block;
+      background-color: rgba(35, 165, 90, 0.18);
+      border: 1px solid var(--success);
+      color: #6ee7a0;
+    }
+
+    .status.error {
+      display: block;
+      background-color: rgba(218, 55, 60, 0.18);
+      border: 1px solid var(--danger);
+      color: #f8989b;
+    }
+
+    @media (max-width: 500px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="flag-bar"></div>
+
+    <!-- Кнопка настроек (видна, если вебхук ещё не зашит в ссылку) -->
+    <div class="admin-bar" id="adminBar">
+      <button type="button" class="settings-toggle" id="toggleSettingsBtn">⚙️ Настроить Webhook</button>
+    </div>
+
+    <!-- Панель привязки Discord Webhook -->
+    <div class="webhook-panel" id="webhookPanel">
+      <h3>Привязка Discord Webhook</h3>
+      <p>Вставь URL вебхука из настроек канала Discord (Интеграции → Вебхуки). После сохранения скопируй готовую ссылку для участников.</p>
+      <input type="url" id="webhookInput" placeholder="https://discord.com..." />
+      <div class="webhook-actions">
+        <button type="button" class="btn-small" id="saveWebhookBtn">💾 Сохранить</button>
+        <button type="button" class="btn-small btn-secondary" id="copyShareLinkBtn">🔗 Ссылка для участников</button>
+      </div>
+    </div>
+
+    <div class="header">
+      <div class="badge">Discord Community</div>
+      <h1>Сервер «УЗБЕКИ»</h1>
+      <p>Заполни короткую анкету, чтобы получить доступ к каналам и голосовым комнатам нашего сообщества.</p>
+    </div>
+
+    <form id="appForm">
+      <div class="row">
+        <div class="form-group">
+          <label for="discordTag">Твой Discord ник <span>*</span></label>
+          <input type="text" id="discordTag" placeholder="например: alisher_uz" required />
+        </div>
+
+        <div class="form-group">
+          <label for="age">Возраст <span>*</span></label>
+          <input type="number" id="age" min="12" max="99" placeholder="18" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="name">Как тебя зовут? <span>*</span></label>
+          <input type="text" id="name" placeholder="Твоё имя" required />
+        </div>
+
+        <div class="form-group">
+          <label for="city">Откуда ты? <span>*</span></label>
+          <input type="text" id="city" placeholder="Ташкент / Москва / др." required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="purpose">Зачем хочешь на сервер? <span>*</span></label>
+        <select id="purpose" required>
+          <option value="" disabled selected>Выбери основной вариант</option>
+          <option value="Общение и новые знакомства">Общение и новые знакомства</option>
+          <option value="Совместные игры (CS2, Dota 2, Valorant и др.)">Совместные игры (CS2, Dota 2, Valorant и др.)</option>
+          <option value="Позвали друзья с сервера">Позвали друзья с сервера</option>
+          <option value="Другое">Другое</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="about">Пару слов о себе <span>*</span></label>
+        <textarea id="about" placeholder="Во что играешь, чем увлекаешься, кто пригласил..." required></textarea>
+      </div>
+
+      <label class="checkbox-group">
+        <input type="checkbox" id="rules" required />
+        <span>Я обязуюсь соблюдать правила сервера, уважать участников и вести себя адекватно.</span>
+      </label>
+
+      <button type="submit" id="submitBtn">Отправить заявку</button>
+      <div id="statusMsg" class="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("appForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const adminBar = document.getElementById("adminBar");
+    const webhookPanel = document.getElementById("webhookPanel");
+    const toggleSettingsBtn = document.getElementById("toggleSettingsBtn");
+    const webhookInput = document.getElementById("webhookInput");
+Используйте код с осторожностью.
+const saveWebhookBtn = document.getElementById("saveWebhookBtn");
+const copyShareLinkBtn = document.getElementById("copyShareLinkBtn");
+// Проверяем, передан ли вебхук в ссылке (параметр ?wh=...)
+const urlParams = new URLSearchParams(window.location.search);
+const encodedWh = urlParams.get("wh");
+let activeWebhookUrl = "";
+if (encodedWh) {
+try {
+activeWebhookUrl = atob(encodedWh);
+// Скрываем кнопку настроек для обычных пользователей, перешедших по готовой ссылке
+adminBar.style.display = "none";
+} catch (e) {
+console.error("Ошибка декодирования вебхука");
+}
+} else {
+// Иначе берём из памяти браузера админа
+activeWebhookUrl = localStorage.getItem("uzbeki_webhook_url") || "";
+webhookInput.value = activeWebhookUrl;
+if (!activeWebhookUrl) {
+webhookPanel.classList.add("open");
+}
+}
+// Открыть/закрыть панель настроек
+toggleSettingsBtn.addEventListener("click", () => {
+webhookPanel.classList.toggle("open");
+});
+// Сохранить вебхук в браузере
+saveWebhookBtn.addEventListener("click", () => {
+const val = webhookInput.value.trim();
+if (!val.startsWith("discord.com") && !val.startsWith("discordapp.com")) {
+showStatus("❌ Ссылка должна начинаться с discord.com", "error");
+return;
+}
+localStorage.setItem("uzbeki_webhook_url", val);
+activeWebhookUrl = val;
+showStatus("✅ Webhook успешно привязан! Теперь можешь протестировать отправку или скопировать ссылку.", "success");
+});
+// Скопировать готовую ссылку для участников (с вшитым вебхуком)
+copyShareLinkBtn.addEventListener("click", () => {
+const val = webhookInput.value.trim() || activeWebhookUrl;
+if (!val) {
+showStatus("❌ Сначала вставь и сохрани Webhook URL!", "error");
+return;
+}
+const baseUrl = window.location.href.split("?")[0];
+const shareUrl = ${baseUrl}?wh=${encodeURIComponent(btoa(val))};
+navigator.clipboard.writeText(shareUrl).then(() => {
+showStatus("🔗 Ссылка для участников скопирована в буфер обмена! По ней панель настроек будет скрыта.", "success");
+}).catch(() => {
+prompt("Скопируй эту ссылку для участников:", shareUrl);
+});
+});
+// Отправка анкеты
+form.addEventListener("submit", async (e) => {
+e.preventDefault();
+if (!activeWebhookUrl) {
+showStatus("❌ Сначала привяжи Discord Webhook в настройках сверху!", "error");
+webhookPanel.classList.add("open");
+return;
+}
+// Защита от спама (1 заявка в 60 секунд)
+const lastSent = localStorage.getItem("uzbeki_last_app");
+if (lastSent && Date.now() - Number(lastSent) < 60000) {
+showStatus("Ты уже отправил заявку. Подожди минуту перед повторной отправкой.", "error");
+return;
+}
+const discordTag = document.getElementById("discordTag").value.trim();
+const age = document.getElementById("age").value.trim();
+const name = document.getElementById("name").value.trim();
+const city = document.getElementById("city").value.trim();
+const purpose = document.getElementById("purpose").value;
+const about = document.getElementById("about").value.trim();
+submitBtn.disabled = true;
+submitBtn.textContent = "Отправка...";
+const payload = {
+username: "Заявки | Сервер УЗБЕКИ",
+embeds: [
+{
+title: "📩 Новая заявка на сервер!",
+color: 5793266,
+fields: [
+{ name: "👤 Discord ник", value: \${discordTag}``, inline: true },
+{ name: "🎂 Возраст", value: age, inline: true },
+{ name: "🪪 Имя", value: name, inline: true },
+{ name: "📍 Город / Страна", value: city, inline: true },
+{ name: "🎯 Цель вступления", value: purpose, inline: false },
+{ name: "📝 О себе", value: about, inline: false }
+],
+footer: { text: "Анкета с сайта сервера «УЗБЕКИ»" },
+timestamp: new Date().toISOString()
+}
+]
+};
+try {
+const response = await fetch(activeWebhookUrl, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+});
+if (response.ok) {
+localStorage.setItem("uzbeki_last_app", Date.now().toString());
+showStatus("✅ Заявка успешно отправлена! Ожидай ответа администрации в Discord.", "success");
+form.reset();
+} else {
+showStatus("❌ Ошибка при отправке. Проверь, не удалён ли Webhook в Discord.", "error");
+}
+} catch (err) {
+showStatus("❌ Не удалось соединиться с Discord. Проверь интернет или VPN.", "error");
+} finally {
+submitBtn.disabled = false;
+submitBtn.textContent = "Отправить заявку";
+}
+});
+function showStatus(text, type) {
+statusMsg.textContent = text;
+statusMsg.className = status ${type};
+}
